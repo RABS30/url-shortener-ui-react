@@ -44,10 +44,7 @@ export default function LoginPage() {
       });
 
       if (response.data.data) {
-        setUser({
-          email: response.data.data.email,
-          user_id: response.data.data.user_id 
-        });
+        setUser(response.data.data);
 
         navigate("/dashboard");
       }
