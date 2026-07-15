@@ -5,6 +5,7 @@ import {useNavigate } from "react-router-dom";
 import Loading from "../../components/utils/Loading";
 import { getErrorMessage } from "../../api/helpers";
 import { LoginAPI, RegisterAPI } from "../../api/auth";
+import { useAuth } from "../../hooks/useAuth";
 
 interface LoginForm {
   email: string;
@@ -12,6 +13,8 @@ interface LoginForm {
 }
 
 export default function LoginPage() {
+  const {setUser} = useAuth()
+
   const [isRegister, setIsRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false)
@@ -32,23 +35,30 @@ export default function LoginPage() {
 
 
   const loginSubmit = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
 
     try {
       const response = await LoginAPI({
         email: form.email,
         password: form.password
-      })
-      console.log(response.data.message)
-      navigate("/dashboard")
+      });
 
-    }catch(error){
-      const errorMessage  = getErrorMessage(error)
-      console.log(errorMessage)
-    
-      navigate("/login")
-    } 
-  }
+      if (response.data.data) {
+        setUser({
+          email: response.data.data.email,
+          user_id: response.data.data.user_id 
+        });
+
+        navigate("/dashboard");
+      }
+
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      console.log(errorMessage);
+    } finally {
+      setIsLoading(false); 
+    }
+  };
 
   const registerSubmit = async () => {
     setIsLoading(true)

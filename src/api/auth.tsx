@@ -1,9 +1,9 @@
 import type { AxiosResponse } from "axios";
 import api from "../config/api";
-import type { ApiResponse, UserCredentials } from "./types";
+import type { ApiResponse, UserCredentials, UserDetails } from "./types";
 
-export const LoginAPI = async (dataRequest: UserCredentials) :Promise<AxiosResponse<ApiResponse>> => {
-    const response = await api.post<ApiResponse>("/user/login", dataRequest)
+export const LoginAPI = async (dataRequest: UserCredentials) :Promise<AxiosResponse<ApiResponse<UserDetails>>> => {
+    const response = await api.post<ApiResponse<UserDetails>>("/user/login", dataRequest)
 
     return response
 }

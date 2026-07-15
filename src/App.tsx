@@ -4,25 +4,32 @@ import AuthCallbackPage from './pages/auth/AuthCallbackPage'
 import LoginPage from './pages/auth/LoginPage'
 import LoadingPage from './components/utils/Loading'
 import VerifyOTPPage from './pages/auth/VerificationOTP'
+import ProtectedRoute from './components/auth/ProtectedRoute'
+import AuthProvider from './context/AuthProvider'
+import GuestOnly from './components/auth/GuestOnly'
 
 
 
 
 export default function App() {
   return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes >
+          <Route element={<ProtectedRoute/>}>
+            <Route path="/dashboard" element={<HelloWorld />} />
+          </Route>
 
-    <BrowserRouter>
-    <Routes>
-      <Route path="/dashboard" element={<HelloWorld />} />
+          <Route element={<GuestOnly/>}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          </Route>
 
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/auth/callback" element={<AuthCallbackPage />} />
-      
-      <Route path="/loading" element={<LoadingPage />} />
-      <Route path="/verify" element={<VerifyOTPPage />} />
-    </Routes>
-    
-  </BrowserRouter>
+            <Route path="/loading" element={<LoadingPage />} />
+            <Route path="/verify" element={<VerifyOTPPage />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
   
 }

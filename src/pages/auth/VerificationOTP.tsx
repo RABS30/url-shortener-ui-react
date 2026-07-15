@@ -20,7 +20,7 @@ export default function VerifyOTPPage() {
   useEffect(() => {
     const verifySessionOtpPage = async () => {
       try {
-        const response = await api.get("/verify-user");
+        const response = await api.get("/verify-session-otp");
         
         setSessionData(response.data.data);
         setIsLoading(false);
