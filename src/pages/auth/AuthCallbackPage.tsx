@@ -9,7 +9,5 @@ export default function AuthCallbackPage() {
     window.close();
   }, []);
 
-
-
     return null
 }

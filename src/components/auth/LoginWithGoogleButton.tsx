@@ -1,4 +1,4 @@
-export default function LoginWithGoogle(){
+export default function LoginWithGoogleButton(){
     const handleGoogleLogin = async () => {
         const width = 500;
         const height = 600;

@@ -1,4 +1,4 @@
-export default function LoadingPage() {
+export default function Loading() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-sm   flex flex-col items-center justify-center">

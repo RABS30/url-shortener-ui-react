@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import HelloWorld from './components/HelloWorld'
 import AuthCallbackPage from './pages/auth/AuthCallbackPage'
 import LoginPage from './pages/auth/LoginPage'
-import LoadingPage from './components/Loading'
+import LoadingPage from './components/utils/Loading'
 import VerifyOTPPage from './pages/auth/VerificationOTP'
 
 

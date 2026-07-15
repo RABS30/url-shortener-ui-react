@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import LoginWithGoogle from "../../components/auth/LoginWithGoogle";
-import api from "../../config/api";
+import LoginWithGoogle from "../../components/auth/LoginWithGoogleButton";
 import {useNavigate } from "react-router-dom";
-import LoadingPage from "../../components/Loading";
+import Loading from "../../components/utils/Loading";
+import { getErrorMessage } from "../../api/helpers";
+import { LoginAPI, RegisterAPI } from "../../api/auth";
 
 interface LoginForm {
   email: string;
@@ -32,46 +33,44 @@ export default function LoginPage() {
 
   const loginSubmit = async () => {
     setIsLoading(true)
-    
-    const payload = {
-      email : form.email,
-      password : form.password
-    }
 
     try {
-      const response = await api.post("/user/login", payload)
-      console.log(response.data)
-
+      const response = await LoginAPI({
+        email: form.email,
+        password: form.password
+      })
+      console.log(response.data.message)
       navigate("/dashboard")
 
     }catch(error){
-      console.log(error)
+      const errorMessage  = getErrorMessage(error)
+      console.log(errorMessage)
+    
       navigate("/login")
     } 
   }
 
   const registerSubmit = async () => {
     setIsLoading(true)
-  
-    const payload = {
-      email : form.email,
-      password : form.password
-    }
 
     try {
-      const response = await api.post("/user/register", payload)
+      const response = await RegisterAPI({
+        email: form.email,
+        password: form.password
+      })
+
       console.log(response.data)
 
     }catch(error){
-      console.log(error)
+      const errorMessage  = getErrorMessage(error)
+      console.log(errorMessage)
+
       navigate("/login")
       return 
     } 
 
     setIsLoading(false)
     navigate("/verify");
-
-
   }
 
 
@@ -95,7 +94,7 @@ export default function LoginPage() {
   return (
   <>
     {isLoading ? (
-      <LoadingPage />
+      <Loading />
     ) : (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
         <div className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-8 shadow-sm">

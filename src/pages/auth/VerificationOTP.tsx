@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../config/api";
-import LoadingPage from "../../components/Loading";
+import LoadingPage from "../../components/utils/Loading";
 
 interface SessionData {
   email: string;
@@ -12,19 +12,16 @@ export default function VerifyOTPPage() {
   const [otp, setOtp] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   
-  // State untuk menampung email & otp_type dari respons /verify-user
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   
   const inputRefs = useRef<HTMLInputElement[]>([]);
   const navigate = useNavigate();
 
-  // 1. Validasi Sesi Cookie & Ambil Data User
   useEffect(() => {
     const verifySessionOtpPage = async () => {
       try {
         const response = await api.get("/verify-user");
         
-        // Simpan data { email, otp_type } ke dalam state
         setSessionData(response.data.data);
         setIsLoading(false);
       } catch (error) {
@@ -36,7 +33,6 @@ export default function VerifyOTPPage() {
     verifySessionOtpPage();
   }, [navigate]);
 
-  // 2. Auto-focus kotak pertama setelah Loading selesai
   useEffect(() => {
     if (!isLoading && inputRefs.current[0]) {
       inputRefs.current[0].focus();
@@ -46,7 +42,6 @@ export default function VerifyOTPPage() {
   const handleChange = (element: HTMLInputElement, index: number) => {
     const value = element.value;
 
-    // Hanya izinkan karakter Alfanumerik (Angka & Huruf)
     if (value && !/^[a-zA-Z0-9]+$/.test(value)) return;
 
     // Update karakter string OTP berdasarkan indeks kotak
@@ -63,13 +58,11 @@ export default function VerifyOTPPage() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
-    // Pindah fokus ke kotak kiri jika menekan Backspace pada kotak yang kosong
     if (e.key === "Backspace" && !otp[index] && index > 0 && inputRefs.current[index - 1]) {
       inputRefs.current[index - 1].focus();
     }
   };
 
-  // 3. Submit Form & Mengirim RequestBody Lengkap
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
 
@@ -93,7 +86,7 @@ export default function VerifyOTPPage() {
 
     } catch (error) {
       console.error("Verifikasi Gagal:", error);
-      setIsLoading(false); // Matikan loading hanya jika terjadi error agar form muncul kembali
+      setIsLoading(false); 
     }
   };
 
@@ -114,7 +107,7 @@ export default function VerifyOTPPage() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="flex justify-between gap-1.5">
-                {/* Looping 6 slot input menggunakan Array buatan sementara */}
+
                 {new Array(6).fill("").map((_, index) => (
                   <input
                     key={index}
