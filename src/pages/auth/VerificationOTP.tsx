@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../config/api";
 import LoadingPage from "../../components/utils/Loading";
+import { getErrorMessage } from "../../api/helpers";
+import useToast from "../../hooks/useToast";
+import type { ApiResponse } from "../../api/types";
 
 interface SessionData {
   email: string;
@@ -9,13 +12,14 @@ interface SessionData {
 }
 
 export default function VerifyOTPPage() {
+  const navigate = useNavigate();
+  const {showToast} = useToast();
   const [otp, setOtp] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   
   const inputRefs = useRef<HTMLInputElement[]>([]);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const verifySessionOtpPage = async () => {
@@ -24,8 +28,7 @@ export default function VerifyOTPPage() {
         
         setSessionData(response.data.data);
         setIsLoading(false);
-      } catch (error) {
-        console.error("Sesi tidak valid:", error);
+      } catch {
         navigate("/login");
       }
     };
@@ -72,20 +75,23 @@ export default function VerifyOTPPage() {
 
     setIsLoading(true);
     try {
-      const response = await api.post("/verify-otp", {
+      const response = await api.post<ApiResponse>("/verify-otp", {
         email: sessionData.email,
         otp_type: sessionData.otp_type,
         otp_code: otp 
       });
       
-      console.log("Verifikasi Berhasil:", response.data);
+      showToast(response.data.message, "success")
+      
       
       setTimeout(() => {
         navigate("/login");
       }, 3000);
-
+      
     } catch (error) {
-      console.error("Verifikasi Gagal:", error);
+      const errorMessage = getErrorMessage(error)
+      showToast(errorMessage, "error")
+
       setIsLoading(false); 
     }
   };
