@@ -7,29 +7,32 @@ import VerifyOTPPage from './pages/auth/VerificationOTP'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import AuthProvider from './context/AuthProvider'
 import GuestOnly from './components/auth/GuestOnly'
+import { ToastProvider } from './context/ToastProvider'
 
 
 
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes >
-          <Route element={<ProtectedRoute/>}>
-            <Route path="/dashboard" element={<HelloWorld />} />
-          </Route>
+    <ToastProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes >
+            <Route element={<ProtectedRoute/>}>
+              <Route path="/dashboard" element={<HelloWorld />} />
+            </Route>
 
-          <Route element={<GuestOnly/>}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/auth/callback" element={<AuthCallbackPage />} />
-          </Route>
+            <Route element={<GuestOnly/>}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            </Route>
 
-            <Route path="/loading" element={<LoadingPage />} />
-            <Route path="/verify" element={<VerifyOTPPage />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+              <Route path="/loading" element={<LoadingPage />} />
+              <Route path="/verify" element={<VerifyOTPPage />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ToastProvider>
   )
   
 }

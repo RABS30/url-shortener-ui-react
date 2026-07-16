@@ -6,6 +6,7 @@ import Loading from "../../components/utils/Loading";
 import { getErrorMessage } from "../../api/helpers";
 import { LoginAPI, RegisterAPI } from "../../api/auth";
 import { useAuth } from "../../hooks/useAuth";
+import useToast from "../../hooks/useToast";
 
 interface LoginForm {
   email: string;
@@ -14,6 +15,8 @@ interface LoginForm {
 
 export default function LoginPage() {
   const {setUser} = useAuth()
+  const {showToast} = useToast()
+  const navigate = useNavigate()
 
   const [isRegister, setIsRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +27,6 @@ export default function LoginPage() {
     password: "",
   });
 
-  const navigate = useNavigate()
 
   const handleChange = ({ target }: ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({
@@ -45,13 +47,16 @@ export default function LoginPage() {
 
       if (response.data.data) {
         setUser(response.data.data);
-
+        
+        showToast(response.data.message, "info")
         navigate("/dashboard");
       }
 
     } catch (error) {
       const errorMessage = getErrorMessage(error);
       console.log(errorMessage);
+      showToast(errorMessage, "error")
+
     } finally {
       setIsLoading(false); 
     }
@@ -66,14 +71,16 @@ export default function LoginPage() {
         password: form.password
       })
 
-      console.log(response.data)
-
+      showToast(response.data.message, "info")
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+    
     }catch(error){
       const errorMessage  = getErrorMessage(error)
-      console.log(errorMessage)
-
+      showToast(errorMessage, "error")
+      
+      setIsLoading(false)
       navigate("/login")
-      return 
+      return
     } 
 
     setIsLoading(false)

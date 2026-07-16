@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import api from "../config/api"
+import useToast from "../hooks/useToast"
 
 
 export interface responseBody {
@@ -11,7 +12,8 @@ export interface responseBody {
 }
 
 export default function HelloWorld(){
-    
+    const {showToast}  = useToast()
+
     useEffect(() => {
 
         const request = async () => {
@@ -28,13 +30,27 @@ export default function HelloWorld(){
             }catch(error){
                 console.log(error)
             }
+            // showToast("Selamat datang", "success")
+            //     setTimeout(()=> {
+            //         showToast("Selamat datang kedua", "warning")
+            //         setTimeout(()=>{
+            //             showToast("Selamat datang ketiga", "error")
+            //             setTimeout(()=>{
+            //                 showToast("Selamat datang ketiga", "info")
+            //             }, 1500)
+            //         }, 1500)
+            //     }, 1500)
         }
-
+        
         request()
+        
+    }, [showToast])
 
-    }, [])
-return (
+
+
+    return (
     <>
+
     <h1 className="text-3xl font-bold underline">
         This is hello world page
     </h1>
