@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
 import HelloWorld from './components/HelloWorld'
 import AuthCallbackPage from './pages/auth/AuthCallbackPage'
 import LoginPage from './pages/auth/LoginPage'
@@ -14,25 +14,24 @@ import { ToastProvider } from './context/ToastProvider'
 
 export default function App() {
   return (
-    <ToastProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes >
-            <Route element={<ProtectedRoute/>}>
+    <BrowserRouter>
+      <ToastProvider>
+        <Routes>
+          <Route element={<AuthProvider> <Outlet />  </AuthProvider> }>
+            <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<HelloWorld />} />
             </Route>
 
-            <Route element={<GuestOnly/>}>
+            <Route element={<GuestOnly />}>
               <Route path="/login" element={<LoginPage />} />
-              <Route path="/auth/callback" element={<AuthCallbackPage />} />
             </Route>
+          </Route>
 
-              <Route path="/loading" element={<LoadingPage />} />
-              <Route path="/verify" element={<VerifyOTPPage />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
-    </ToastProvider>
-  )
-  
+            <Route path="/loading" element={<LoadingPage />} />
+            <Route path="/verify" element={<VerifyOTPPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        </Routes>
+      </ToastProvider>
+    </BrowserRouter>
+  );
 }
