@@ -21,11 +21,9 @@ export default function AuthProvider({children}: {children:ReactNode} ){
                 const response = await api.get<ApiResponse<UserDetails>>("/user/verify")
 
                 if (response.data.data) {
-                    setUser({
-                        user_id: response.data.data.user_id ?? 0,
-                        email: response.data.data.email ?? ""
-                    });
+                    setUser(response.data.data);
                 }
+                console.log("ini response data bjir: ", response.data.data)
 
             }catch{
                 setUser(null);

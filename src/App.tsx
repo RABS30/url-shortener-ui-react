@@ -1,5 +1,4 @@
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
-import HelloWorld from './components/HelloWorld'
 import AuthCallbackPage from './pages/auth/AuthCallbackPage'
 import LoginPage from './pages/auth/LoginPage'
 import LoadingPage from './components/utils/Loading'
@@ -8,9 +7,12 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import AuthProvider from './context/AuthProvider'
 import GuestOnly from './components/auth/GuestOnly'
 import { ToastProvider } from './context/ToastProvider'
-import Navbar from './context/NavbarProdiver'
+import Navbar from './components/utils/Navbar'
 import LandingPage from './pages/landing/LandingPage'
 import MainLayout from './layout/MainLayout'
+import Dashboard from './components/Dashboard'
+import CreateShortUrl from './components/CreateShortUrl'
+import Profile from './components/auth/Profile'
 
 
 
@@ -23,7 +25,10 @@ export default function App() {
           <Route element={<AuthProvider> <Outlet />  </AuthProvider> }>
             <Route element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
-                <Route path="/dashboard" element={<HelloWorld />} />
+                {/* <Route path="/dashboard" element={<HelloWorld />} /> */}
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/create-short-url" element={<CreateShortUrl />} />
+                <Route path="/profile" element={<Profile />} />
               </Route>
             </Route>
 

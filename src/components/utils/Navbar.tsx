@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link2, Menu, X, LogOut, Plus } from "lucide-react";
-import { useAuth } from "../hooks/useAuth";
+import { Link2, Menu, X, LogOut, Plus, User } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import LogoutAPI from "../api/auth";
-import useToast from "../hooks/useToast";
-import Loading from "../components/utils/Loading";
+import LogoutAPI from "../../api/auth";
+import useToast from "../../hooks/useToast";
+import Loading from "./Loading";
 
 export default function Navbar() {
   const { user, setUser } = useAuth();
@@ -16,6 +16,14 @@ export default function Navbar() {
 
   const onCreateUrl = () => {
     navigate("/create-short-url");
+  };
+
+  const onDashboard = () => {
+    navigate("/dashboard");
+  };
+
+  const onProfile = () => {
+    navigate("/profile");
   };
 
   const onLogout = async () => {
@@ -60,9 +68,9 @@ export default function Navbar() {
 
           {/* Menu Desktop */}
           <div className="hidden sm:flex items-center gap-4">
-            <a href="/dashboard" className="text-sm text-gray-600 hover:text-gray-900">
-              Dashboard
-            </a>
+            <button onClick={onDashboard} className="text-sm text-gray-600 hover:text-gray-900">
+              Dashboard 
+            </button>
 
             <button
               onClick={onCreateUrl}
@@ -74,9 +82,14 @@ export default function Navbar() {
 
             <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
               {user?.email && (
-                <span className="text-sm text-gray-500 truncate max-w-[160px]">
-                  {user?.email}
-                </span>
+                <button 
+                  onClick={onProfile}
+                  className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-600 transition-colors truncate max-w-[180px]"
+                  title="Lihat Profil"
+                >
+                  <User size={16} />
+                  <span className="truncate">{user?.email}</span>
+                </button>
               )}
               
               <button
@@ -106,15 +119,24 @@ export default function Navbar() {
         {mobileOpen && (
           <div className="sm:hidden pb-4 flex flex-col gap-3 border-t border-gray-100 pt-3">
             {user?.email && (
-              <span className="text-sm text-gray-500">{user?.email}</span>
+              <button 
+                onClick={() => { setMobileOpen(false); onProfile(); }}
+                className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600 self-start"
+              >
+                <User size={16} />
+                <span>{user?.email} (Profil)</span>
+              </button>
             )}
 
-            <a href="/dashboard" className="text-sm text-gray-600 hover:text-gray-900">
+            <button 
+              onClick={() => { setMobileOpen(false); onDashboard(); }}
+              className="text-left text-sm text-gray-600 hover:text-gray-900"
+            >
               Dashboard
-            </a>
+            </button>
 
             <button
-              onClick={onCreateUrl}
+              onClick={() => { setMobileOpen(false); onCreateUrl(); }}
               className="flex items-center justify-center gap-1 bg-blue-600 text-white text-sm font-medium px-3 py-2 rounded-md hover:bg-blue-700 transition"
             >
               <Plus size={16} />
