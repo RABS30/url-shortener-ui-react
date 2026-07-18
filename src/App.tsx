@@ -12,7 +12,8 @@ import LandingPage from './pages/landing/LandingPage'
 import MainLayout from './layout/MainLayout'
 import Dashboard from './components/Dashboard'
 import CreateShortUrl from './components/CreateShortUrl'
-import Profile from './components/auth/Profile'
+import ProfilePage from './pages/auth/ProfilePage'
+import ChangePasswordPage from './components/ChangePasswordPage'
 
 
 
@@ -25,10 +26,9 @@ export default function App() {
           <Route element={<AuthProvider> <Outlet />  </AuthProvider> }>
             <Route element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
-                {/* <Route path="/dashboard" element={<HelloWorld />} /> */}
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/create-short-url" element={<CreateShortUrl />} />
-                <Route path="/profile" element={<Profile />} />
+                <Route path="/profile" element={<ProfilePage />} />
               </Route>
             </Route>
 
@@ -38,10 +38,12 @@ export default function App() {
             </Route>
           </Route>
 
+            <Route path="/profile/change-password" element={<ChangePasswordPage />} />
+
             <Route path="/loading" element={<LoadingPage />} />
             <Route path="navbar" element={<Navbar />} />
             <Route path="/verify" element={<VerifyOTPPage />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
         </Routes>
       </ToastProvider>
     </BrowserRouter>

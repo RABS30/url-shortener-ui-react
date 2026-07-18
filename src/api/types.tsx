@@ -6,6 +6,8 @@ export interface UserCredentials {
 export interface UserDetails {
     user_id : number 
     email : string
+    is_verified : boolean
+    created_at : string
 }
 
 export interface ApiResponse<T=null> {

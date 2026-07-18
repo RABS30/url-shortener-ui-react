@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link2, Menu, X, LogOut, Plus, User } from "lucide-react";
+import { Link2, Menu, X, LogOut, User } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import LogoutAPI from "../../api/auth";
@@ -13,10 +13,6 @@ export default function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const onCreateUrl = () => {
-    navigate("/create-short-url");
-  };
 
   const onDashboard = () => {
     navigate("/dashboard");
@@ -68,16 +64,8 @@ export default function Navbar() {
 
           {/* Menu Desktop */}
           <div className="hidden sm:flex items-center gap-4">
-            <button onClick={onDashboard} className="text-sm text-gray-600 hover:text-gray-900">
+            <button onClick={onDashboard} className="flex items-center gap-1 bg-blue-600 text-white text-sm font-medium px-3 py-1.5 rounded-md hover:bg-blue-700 transition">
               Dashboard 
-            </button>
-
-            <button
-              onClick={onCreateUrl}
-              className="flex items-center gap-1 bg-blue-600 text-white text-sm font-medium px-3 py-1.5 rounded-md hover:bg-blue-700 transition"
-            >
-              <Plus size={16} />
-              Buat URL
             </button>
 
             <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
@@ -106,10 +94,7 @@ export default function Navbar() {
           </div>
 
           {/* Tombol Hamburger Mobile */}
-          <button
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="sm:hidden text-gray-600"
-            aria-label="Buka menu"
+          <button onClick={() => setMobileOpen((prev) => !prev)} className="sm:hidden text-gray-600" aria-label="Buka menu"
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -128,37 +113,15 @@ export default function Navbar() {
               </button>
             )}
 
-            <button 
-              onClick={() => { setMobileOpen(false); onDashboard(); }}
-              className="text-left text-sm text-gray-600 hover:text-gray-900"
-            >
+            <button onClick={() => { setMobileOpen(false); onDashboard(); }} className="flex items-center gap-1 bg-blue-600 text-white text-sm font-medium px-3 py-1.5 rounded-md hover:bg-blue-700 transition">
               Dashboard
             </button>
 
-            <button
-              onClick={() => { setMobileOpen(false); onCreateUrl(); }}
-              className="flex items-center justify-center gap-1 bg-blue-600 text-white text-sm font-medium px-3 py-2 rounded-md hover:bg-blue-700 transition"
-            >
-              <Plus size={16} />
-              Buat URL
-            </button>
 
-            <button
-              onClick={onLogout}
-              disabled={isLoggingOut}
-              className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-600 disabled:opacity-50"
-            >
-              {isLoggingOut ? (
-                <>
-                  <Loading />
-                  <span>Logging out...</span>
-                </>
-              ) : (
-                <>
+
+            <button onClick={onLogout} disabled={isLoggingOut} className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-600 disabled:opacity-50">
                   <LogOut size={16} />
                   <span>Logout</span>
-                </>
-              )}
             </button>
           </div>
         )}

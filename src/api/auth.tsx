@@ -19,3 +19,5 @@ export default async function LogoutAPI() {
         const response = await api.get<ApiResponse>("/user/logout");
         return response;
 }
+
+

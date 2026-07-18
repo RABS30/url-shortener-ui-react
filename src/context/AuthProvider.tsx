@@ -23,7 +23,7 @@ export default function AuthProvider({children}: {children:ReactNode} ){
                 if (response.data.data) {
                     setUser(response.data.data);
                 }
-                console.log("ini response data bjir: ", response.data.data)
+                console.log("ini response data bjir: ", response.data)
 
             }catch{
                 setUser(null);
