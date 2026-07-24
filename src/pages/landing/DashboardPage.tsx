@@ -1,5 +1,6 @@
 import { Plus, Copy, ExternalLink, Link2, MousePointerClick, CheckCircle, BarChart3 } from "lucide-react";
 import { useState } from "react";
+import formatDate from "../../components/utils/FormatDate";
 
 interface ShortUrl {
   id: string;
@@ -53,15 +54,8 @@ const urls: ShortUrl[] = [
   },
 ];
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
-export default function Dashboard() {
+export default function DashboardPage() {
   const topUrls = [...urls].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
 
   // Kalkulasi data statistik dinamis
@@ -78,10 +72,6 @@ export default function Dashboard() {
   const handleCopy = (shortCode: string) => {
     console.log("Copy:", shortCode);
   };
-
-
-
-
 
     // 1. Siapkan state di dalam komponen Anda
     const [originalUrl, setOriginalUrl] = useState("");

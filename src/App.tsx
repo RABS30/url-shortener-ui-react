@@ -10,10 +10,10 @@ import { ToastProvider } from './context/ToastProvider'
 import Navbar from './components/utils/Navbar'
 import LandingPage from './pages/landing/LandingPage'
 import MainLayout from './layout/MainLayout'
-import Dashboard from './components/Dashboard'
+import Dashboard from './pages/landing/DashboardPage'
 import CreateShortUrl from './components/CreateShortUrl'
 import ProfilePage from './pages/auth/ProfilePage'
-import ChangePasswordPage from './components/ChangePasswordPage'
+import ChangePasswordPage from './pages/auth/ChangePasswordPage'
 
 
 
@@ -29,6 +29,7 @@ export default function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/create-short-url" element={<CreateShortUrl />} />
                 <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/profile/change-password" element={<ChangePasswordPage />} />  
               </Route>
             </Route>
 
@@ -38,7 +39,6 @@ export default function App() {
             </Route>
           </Route>
 
-            <Route path="/profile/change-password" element={<ChangePasswordPage />} />
 
             <Route path="/loading" element={<LoadingPage />} />
             <Route path="navbar" element={<Navbar />} />

@@ -14,3 +14,9 @@ export interface ApiResponse<T=null> {
     message : string
     data : T | null
 }
+
+export interface ChangePassword {
+    current_password : string
+    new_password1 : string
+    new_password2 : string
+}

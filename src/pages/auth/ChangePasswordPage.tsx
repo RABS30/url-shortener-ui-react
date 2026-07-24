@@ -1,21 +1,20 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type BaseSyntheticEvent, type ChangeEvent } from "react";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
-import ConfirmDialog from "./ConfirmDialog";
+import ConfirmDialog from "../../components/utils/ConfirmDialog";
 import { useNavigate } from "react-router-dom";
-
-interface PasswordForm {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-}
+import useToast from "../../hooks/useToast";
+import { ChangePasswordAPI } from "../../api/auth";
+import { getErrorMessage } from "../../api/helpers";
+import type { ChangePassword } from "../../api/types";
 
 export default function ChangePasswordPage() {
   const navigate = useNavigate()
-  
-    const [form, setForm] = useState<PasswordForm>({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+  const { showToast } = useToast()
+
+  const [form, setForm] = useState<ChangePassword>({
+    current_password: "",
+    new_password1: "",
+    new_password2: "",
   });
 
 
@@ -29,29 +28,33 @@ export default function ChangePasswordPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: BaseSyntheticEvent) => {
     e.preventDefault();
 
-    if (form.newPassword !== form.confirmPassword) {
-      // TODO: ganti dengan toast error
-      console.log("Konfirmasi password tidak cocok");
+    if (form.new_password1 !== form.new_password2) {
+      showToast("passwords do not match", "error")      
       return;
     }
 
     setShowSaveConfirm(true);
   };
 
-  const handleConfirmSave = () => {
-    // TODO: panggil POST /user/change-password dengan form.currentPassword & form.newPassword
-    console.log("Ganti password:", form);
-    setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-    setShowSaveConfirm(false);
-    // TODO: navigate("/profile") setelah berhasil
+  const handleConfirmSave = async () => {
+    try {
+      const response = await ChangePasswordAPI(form)
+      
+      showToast(response.data.message, "success")
+
+      navigate("/dashboard")
+    }catch(error){
+      const errMessage = getErrorMessage(error)
+      showToast(errMessage, "error")
+      
+      setShowSaveConfirm(false);    }
   };
 
   const handleBack = () => {
     navigate("/profile")
-    
   };
 
   return (
@@ -67,15 +70,15 @@ export default function ChangePasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Password saat ini */}
           <div>
-            <label htmlFor="currentPassword" className="block text-sm text-gray-700 mb-1">
+            <label htmlFor="current_password" className="block text-sm text-gray-700 mb-1">
               Password Saat Ini
             </label>
             <div className="relative">
               <input
-                id="currentPassword"
-                name="currentPassword"
+                id="current_password"
+                name="current_password"
                 type={showCurrent ? "text" : "password"}
-                value={form.currentPassword}
+                value={form.current_password}
                 onChange={handleChange}
                 required
                 className="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -93,15 +96,15 @@ export default function ChangePasswordPage() {
 
           {/* Password baru */}
           <div>
-            <label htmlFor="newPassword" className="block text-sm text-gray-700 mb-1">
+            <label htmlFor="new_password1" className="block text-sm text-gray-700 mb-1">
               Password Baru
             </label>
             <div className="relative">
               <input
-                id="newPassword"
-                name="newPassword"
+                id="new_password1"
+                name="new_password1"
                 type={showNew ? "text" : "password"}
-                value={form.newPassword}
+                value={form.new_password1}
                 onChange={handleChange}
                 required
                 className="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -119,15 +122,15 @@ export default function ChangePasswordPage() {
 
           {/* Konfirmasi password baru */}
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm text-gray-700 mb-1">
+            <label htmlFor="new_password2" className="block text-sm text-gray-700 mb-1">
               Konfirmasi Password Baru
             </label>
             <div className="relative">
               <input
-                id="confirmPassword"
-                name="confirmPassword"
+                id="new_password2"
+                name="new_password2"
                 type={showConfirm ? "text" : "password"}
-                value={form.confirmPassword}
+                value={form.new_password2}
                 onChange={handleChange}
                 required
                 className="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -144,11 +147,7 @@ export default function ChangePasswordPage() {
           </div>
 
           <div className="flex items-center justify-between pt-1">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="flex items-center gap-1.5 border border-red-300 text-red-600 text-sm font-medium px-4 py-2 rounded-md hover:bg-red-50 transition"
-            >
+            <button type="button" onClick={handleBack} className="flex items-center gap-1.5 border border-red-300 text-red-600 text-sm font-medium px-4 py-2 rounded-md hover:bg-red-50 transition">
               <ArrowLeft size={16} />
               Kembali ke Profile
             </button>
@@ -163,15 +162,7 @@ export default function ChangePasswordPage() {
         </form>
       </div>
 
-      <ConfirmDialog
-        isOpen={showSaveConfirm}
-        title="Ganti password?"
-        message="Password lama tidak akan bisa dipakai lagi untuk login setelah ini."
-        confirmText="Ya, Ganti"
-        cancelText="Batal"
-        onConfirmHandle={handleConfirmSave}
-        onCancelHandle={() => setShowSaveConfirm(false)}
-      />
+        <ConfirmDialog isOpen={showSaveConfirm} title="Ganti password?" message="Password lama tidak akan bisa dipakai lagi untuk login setelah ini." confirmText="Ya, Ganti" cancelText="Batal" onConfirmHandle={handleConfirmSave} onCancelHandle={() => setShowSaveConfirm(false)}/>
       </div>
     </div>
   );

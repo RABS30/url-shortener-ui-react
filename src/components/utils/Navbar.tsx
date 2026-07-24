@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link2, Menu, X, LogOut, User } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import LogoutAPI from "../../api/auth";
+import { LogoutAPI } from "../../api/auth";
 import useToast from "../../hooks/useToast";
 import Loading from "./Loading";
 

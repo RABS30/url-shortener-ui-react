@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { LogOut, ShieldCheck, Mail, Calendar, KeyRound, UserCog, ChevronRight } from "lucide-react";
-import ConfirmDialog from "../../components/ConfirmDialog";
+import ConfirmDialog from "../../components/utils/ConfirmDialog";
 import { useNavigate } from "react-router-dom";
 import formatDate from "../../components/utils/FormatDate";
 import { useAuth } from "../../hooks/useAuth";
-import LogoutAPI from "../../api/auth";
+import { LogoutAPI } from "../../api/auth";
 import useToast from "../../hooks/useToast";
 import Loading from "../../components/utils/Loading";
 
@@ -33,12 +33,10 @@ export default function ProfilePage() {
     const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     try {
-      // Jalankan API dan delay 3 detik secara bersamaan
       const [response] = await Promise.all([LogoutAPI(), delay(3000)]);
       showToast(response.data.message || "Logout berhasil");
       setUser(null);
     } catch {
-      // Jika error (misal token sudah hilang), tetap tunggu genap 3 detik
       await delay(3000);
       showToast("Anda belum login", "warning");
       setUser(null);
