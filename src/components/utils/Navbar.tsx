@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { LogoutAPI } from "../../api/auth";
 import useToast from "../../hooks/useToast";
 import Loading from "./Loading";
+import { delay } from "./Delay";
 
 export default function Navbar() {
   const { user, setUser } = useAuth();
@@ -26,7 +27,6 @@ export default function Navbar() {
     if (isLoggingOut) return; 
 
     setIsLoggingOut(true);
-    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     try {
       // Jalankan API dan delay 3 detik secara bersamaan

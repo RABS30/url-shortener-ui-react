@@ -1,6 +1,10 @@
 import { Plus, Copy, ExternalLink, Link2, MousePointerClick, CheckCircle, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import formatDate from "../../components/utils/FormatDate";
+import { CreateShortUrlAPI } from "../../api/shortUrl";
+import useToast from "../../hooks/useToast";
+import { getErrorMessage } from "../../api/helpers";
+import { delay } from "../../components/utils/Delay";
 
 interface ShortUrl {
   id: string;
@@ -8,7 +12,7 @@ interface ShortUrl {
   originalUrl: string;
   clicks: number;
   isActive: boolean;
-  createdAt: string; 
+  createdAt: string;
 }
 
 const urls: ShortUrl[] = [
@@ -54,16 +58,14 @@ const urls: ShortUrl[] = [
   },
 ];
 
-
 export default function DashboardPage() {
+  const { showToast } = useToast();
+
   const topUrls = [...urls].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
 
-  // Kalkulasi data statistik dinamis
   const totalUrls = urls.length;
   const totalClicks = urls.reduce((sum, item) => sum + item.clicks, 0);
   const activeUrls = urls.filter((url) => url.isActive).length;
-
- 
 
   const handleViewDetail = (shortUrlId: string) => {
     console.log("Lihat detail:", shortUrlId);
@@ -73,39 +75,39 @@ export default function DashboardPage() {
     console.log("Copy:", shortCode);
   };
 
-    // 1. Siapkan state di dalam komponen Anda
-    const [originalUrl, setOriginalUrl] = useState("");
-    const [customAlias, setCustomAlias] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
+  const [originalUrl, setOriginalUrl] = useState("");
+  const [customCode, setCustomCode] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // 2. Handler fungsi submit
-    const handleCreateUrl = async (e: React.FormEvent) => {
+  const handleCreateUrl = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!originalUrl) return;
 
     setIsSubmitting(true);
     try {
-        // Jalankan logika API Anda di sini
-        // Contoh: await api.createShortUrl({ originalUrl, customAlias });
-        
-        // Reset form setelah berhasil
-        setOriginalUrl("");
-        setCustomAlias("");
+      const [response] = await Promise.all([
+        CreateShortUrlAPI({
+          original_url: originalUrl,
+          custom_short_code: customCode,
+        }),
+        delay(1000),
+      ]);
+
+      showToast(response.data.message, "success");
+      setOriginalUrl("");
+      setCustomCode("");
     } catch (error) {
-        console.error("Gagal menyingkat URL:", error);
+      await delay(1000);
+      const errMessage = getErrorMessage(error);
+      showToast(errMessage, "error");
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
-    };
-
-
+  };
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-12 py-8">
-      
-      {/* 2. STATS CARD CAROUSEL / GRID */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        {/* Card 1: Total URL */}
         <div className="bg-white p-6 rounded-xl border border-gray-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-sm font-medium text-gray-500">Total URL</p>
@@ -116,7 +118,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Card 2: Total Klik */}
         <div className="bg-white p-6 rounded-xl border border-gray-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-sm font-medium text-gray-500">Total Klik</p>
@@ -129,7 +130,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Card 3: Link Aktif */}
         <div className="bg-white p-6 rounded-xl border border-gray-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-sm font-medium text-gray-500">Link Aktif</p>
@@ -143,44 +143,42 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* 3. QUICK SHORTEN FORM (Pintasan Cepat Buat Link) */}
-        <div className="bg-white p-6 rounded-xl border border-gray-200 mb-8 shadow-sm">
-            <h2 className="text-md font-semibold text-gray-900 mb-3">Buat URL Baru</h2>
-            <form onSubmit={handleCreateUrl} className="flex flex-col sm:flex-row gap-3">
-            <input
-                type="url"
-                value={originalUrl}
-                onChange={(e) => setOriginalUrl(e.target.value)}
-                placeholder="Tempel tautan panjang di sini (cth: https://tokoku.com/promo-akhir-tahun)..."
-                required
-                disabled={isSubmitting}
-                className="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50/50 disabled:opacity-50"
-            />
-            <input
-                type="text"
-                value={customAlias}
-                onChange={(e) => setCustomAlias(e.target.value)}
-                placeholder="Custom alias (opsional)"
-                disabled={isSubmitting}
-                className="sm:w-64 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50/50 disabled:opacity-50"
-            />
-            <button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-gray-900 hover:bg-gray-800 disabled:bg-gray-400 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition shrink-0 flex items-center justify-center gap-1"
-            >
-                {isSubmitting ? "Memproses..." : "Singkatkan"}
-            </button>
-            </form>
-        </div>
+      <div className="bg-white p-6 rounded-xl border border-gray-200 mb-8 shadow-sm">
+        <h2 className="text-md font-semibold text-gray-900 mb-3">Buat URL Baru</h2>
+        <form id="create-url-form" onSubmit={handleCreateUrl} className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="url"
+            value={originalUrl}
+            onChange={(e) => setOriginalUrl(e.target.value)}
+            placeholder="Tempel tautan panjang di sini (cth: https://tokoku.com/promo-akhir-tahun)..."
+            required
+            disabled={isSubmitting}
+            className="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50/50 disabled:opacity-50"
+          />
+          <input
+            type="text"
+            value={customCode}
+            onChange={(e) => setCustomCode(e.target.value)}
+            placeholder="Custom alias (opsional)"
+            disabled={isSubmitting}
+            className="sm:w-64 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50/50 disabled:opacity-50"
+          />
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="bg-gray-900 hover:bg-gray-800 disabled:bg-gray-400 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition shrink-0 flex items-center justify-center gap-1"
+          >
+            {isSubmitting ? "Memproses..." : "Buat Short Url"}
+          </button>
+        </form>
+      </div>
 
-      {/* 4. TABEL UTAMA (Ringkasan Performa Teratas) */}
       <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-gray-200 flex items-center gap-2">
           <BarChart3 size={18} className="text-gray-500" />
           <h2 className="text-md font-semibold text-gray-900">Performa Link Teratas (Top 5)</h2>
         </div>
-        
+
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -236,7 +234,7 @@ export default function DashboardPage() {
                           : "border-gray-200 bg-gray-100 text-gray-500"
                       }`}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${url.isActive ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                      <span className={`w-1.5 h-1.5 rounded-full ${url.isActive ? "bg-green-500" : "bg-gray-400"}`}></span>
                       {url.isActive ? "Aktif" : "Nonaktif"}
                     </span>
                   </td>
@@ -267,13 +265,14 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Tombol melayang versi mobile */}
       <button
-        onClick={handleCreateUrl}
-        className="sm:hidden mt-6 w-full flex items-center justify-center gap-1.5 bg-blue-600 text-white text-sm font-semibold px-4 py-3 rounded-lg hover:bg-blue-700 transition shadow-md"
+        type="submit"
+        form="create-url-form"
+        disabled={isSubmitting}
+        className="sm:hidden mt-6 w-full flex items-center justify-center gap-1.5 bg-blue-600 text-white text-sm font-semibold px-4 py-3 rounded-lg hover:bg-blue-700 shadow-md disabled:bg-blue-400"
       >
         <Plus size={18} />
-        Buat URL Baru
+        {isSubmitting ? "Memproses..." : "Buat URL Baru"}
       </button>
     </div>
   );

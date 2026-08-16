@@ -25,3 +25,9 @@ export interface ResetPassword {
     new_password1 : string
     new_password2 : string
 }
+
+
+export interface CreateShortUrl {
+    original_url : string
+    custom_short_code : string
+}
