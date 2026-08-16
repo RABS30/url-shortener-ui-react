@@ -154,10 +154,7 @@ export default function LoginPage() {
                 </label>
 
                 {!isRegister && (
-                  <button
-                    type="button"
-                    className="text-xs text-blue-600 hover:underline cursor-pointer"
-                  >
+                  <button type="button" onClick={() => {navigate("/forget-password")}} className="text-xs text-blue-600 hover:underline cursor-pointer">
                     Lupa password?
                   </button>
                 )}

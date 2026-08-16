@@ -5,6 +5,7 @@ import LoadingPage from "../../components/utils/Loading";
 import { getErrorMessage } from "../../api/helpers";
 import useToast from "../../hooks/useToast";
 import type { ApiResponse } from "../../api/types";
+import { VerifySessionAPI } from "../../api/auth";
 
 interface SessionData {
   email: string;
@@ -24,7 +25,7 @@ export default function VerifyOTPPage() {
   useEffect(() => {
     const verifySessionOtpPage = async () => {
       try {
-        const response = await api.get("/verify-session-otp");
+        const response = await VerifySessionAPI()
         
         setSessionData(response.data.data);
         setIsLoading(false);

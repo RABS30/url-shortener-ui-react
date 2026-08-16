@@ -20,3 +20,8 @@ export interface ChangePassword {
     new_password1 : string
     new_password2 : string
 }
+
+export interface ResetPassword {
+    new_password1 : string
+    new_password2 : string
+}

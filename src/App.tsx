@@ -14,6 +14,8 @@ import Dashboard from './pages/landing/DashboardPage'
 import CreateShortUrl from './components/CreateShortUrl'
 import ProfilePage from './pages/auth/ProfilePage'
 import ChangePasswordPage from './pages/auth/ChangePasswordPage'
+import ResetPasswordPage from './components/auth/ResetPasswordPage';
+import ForgetPasswordPage from './components/auth/ForgetPasswordPage';
 
 
 
@@ -41,6 +43,8 @@ export default function App() {
 
 
             <Route path="/loading" element={<LoadingPage />} />
+            <Route path="/forget-password" element={<ForgetPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="navbar" element={<Navbar />} />
             <Route path="/verify" element={<VerifyOTPPage />} />
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
