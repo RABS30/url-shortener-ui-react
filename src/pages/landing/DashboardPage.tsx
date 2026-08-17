@@ -10,17 +10,23 @@ import type { Stats } from "../../api/types";
 
 export default function DashboardPage() {
   const { showToast } = useToast();
-
- const [stats, setStats] = useState<Stats | null>(null);
-
+  const [stats, setStats] = useState<Stats | null>(null);
+  
   const handleViewDetail = (shortUrlId : number) => {
     console.log("Lihat detail:", shortUrlId);
   };
+  const handleCopy = async (shortCode: string) => {
+    const fullUrl = `http://localhost:8080/r/${shortCode}`;
 
-  const handleCopy = (shortCode: string) => {
-    console.log("Copy:", shortCode);
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      showToast("Short URL berhasil disalin!", "success");
+    } catch (error) {
+      const errMessage = getErrorMessage(error)
+      showToast(errMessage  , "error");
+    }
   };
-
+  
   const [originalUrl, setOriginalUrl] = useState("");
   const [customCode, setCustomCode] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,7 +103,7 @@ export default function DashboardPage() {
           <div>
             <p className="text-sm font-medium text-gray-500">Link Active</p>
             <h3 className="text-3xl font-bold text-gray-900 mt-1">
-              1<span className="text-sm font-normal text-gray-400">/ {stats?.TotalShortUrls ?? 0}</span>
+              {stats?.TotalActiveUrls ?? 0}<span className="text-sm font-normal text-gray-400">/ {stats?.TotalShortUrls ?? 0}</span>
             </h3>
           </div>
           <div className="p-3 bg-amber-50 text-amber-600 rounded-lg">
@@ -163,14 +169,12 @@ export default function DashboardPage() {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-semibold text-blue-600 bg-blue-50/50 px-2 py-1 rounded">
-                        /{url.ShortCode}
-                      </span>
-                      <button
-                        onClick={() => handleCopy(url.ShortCode)}
-                        aria-label="Copy short code"
-                        className="text-gray-400 hover:text-blue-600 transition p-1 rounded hover:bg-gray-100"
-                      >
+                      <a href={`http://localhost:8080/r/${url.ShortCode}`} target="_blank" rel="noopener noreferrer">
+                        <span className="font-mono font-semibold text-blue-600 bg-blue-50/50 px-2 py-1 rounded">
+                          /{url.ShortCode}
+                        </span> 
+                      </a>
+                      <button onClick={() => handleCopy(url.ShortCode)} aria-label="Copy short code" className="text-gray-400 hover:text-blue-600 transition p-1 hover:bg-gray-100">
                         <Copy size={14} />
                       </button>
                     </div>
@@ -205,8 +209,10 @@ export default function DashboardPage() {
                   <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
                     {formatDate(url.CreatedAt)}
                   </td>
-                  <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
-                    {formatDate(url.ExpiredAt)}
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={new Date(url.ExpiredAt) < new Date() ? "text-red-600 font-semibold" : "text-gray-500"}>
+                      {formatDate(url.ExpiredAt)}
+                    </span>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button onClick={() => handleViewDetail(url.Id)} className="text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap font-semibold">

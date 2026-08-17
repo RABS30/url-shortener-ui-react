@@ -45,6 +45,7 @@ export interface TopShortUrl {
 export interface Stats {
     TopShortUrls : TopShortUrl[],
     TotalClicks : number,
-    TotalShortUrls : number
+    TotalShortUrls : number,
+    TotalActiveUrls : number
 }
 
