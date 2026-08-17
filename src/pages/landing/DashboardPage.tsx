@@ -1,73 +1,19 @@
 import { Plus, Copy, ExternalLink, Link2, MousePointerClick, CheckCircle, BarChart3 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import formatDate from "../../components/utils/FormatDate";
-import { CreateShortUrlAPI } from "../../api/shortUrl";
+import { CreateShortUrlAPI, DashboardStatsAPI } from "../../api/shortUrl";
 import useToast from "../../hooks/useToast";
 import { getErrorMessage } from "../../api/helpers";
 import { delay } from "../../components/utils/Delay";
+import type { Stats } from "../../api/types";
 
-interface ShortUrl {
-  id: string;
-  shortCode: string;
-  originalUrl: string;
-  clicks: number;
-  isActive: boolean;
-  createdAt: string;
-}
-
-const urls: ShortUrl[] = [
-  {
-    id: "1",
-    shortCode: "promo25",
-    originalUrl: "https://tokoku.com/promo/diskon-25-persen-akhir-tahun",
-    clicks: 1284,
-    isActive: true,
-    createdAt: "2026-06-01",
-  },
-  {
-    id: "2",
-    shortCode: "webinar",
-    originalUrl: "https://event.tokoku.com/webinar-digital-marketing-2026",
-    clicks: 872,
-    isActive: true,
-    createdAt: "2026-05-20",
-  },
-  {
-    id: "3",
-    shortCode: "katalog",
-    originalUrl: "https://tokoku.com/katalog-produk-terbaru-juli",
-    clicks: 540,
-    isActive: false,
-    createdAt: "2026-05-10",
-  },
-  {
-    id: "4",
-    shortCode: "cs-wa",
-    originalUrl: "https://wa.me/6281234567890",
-    clicks: 331,
-    isActive: true,
-    createdAt: "2026-04-28",
-  },
-  {
-    id: "5",
-    shortCode: "survey",
-    originalUrl: "https://forms.tokoku.com/survey-kepuasan-pelanggan",
-    clicks: 122,
-    isActive: false,
-    createdAt: "2026-04-15",
-  },
-];
 
 export default function DashboardPage() {
   const { showToast } = useToast();
 
-  const topUrls = [...urls].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
+ const [stats, setStats] = useState<Stats | null>(null);
 
-  const totalUrls = urls.length;
-  const totalClicks = urls.reduce((sum, item) => sum + item.clicks, 0);
-  const activeUrls = urls.filter((url) => url.isActive).length;
-
-  const handleViewDetail = (shortUrlId: string) => {
+  const handleViewDetail = (shortUrlId : number) => {
     console.log("Lihat detail:", shortUrlId);
   };
 
@@ -96,6 +42,8 @@ export default function DashboardPage() {
       showToast(response.data.message, "success");
       setOriginalUrl("");
       setCustomCode("");
+
+      await getStats();
     } catch (error) {
       await delay(1000);
       const errMessage = getErrorMessage(error);
@@ -105,13 +53,28 @@ export default function DashboardPage() {
     }
   };
 
+  
+  const getStats = useCallback(async () => {
+    try {
+      const response = await DashboardStatsAPI();
+      setStats(response.data.data);
+    } catch (error) {
+      const errMessage = getErrorMessage(error);
+      showToast(errMessage, "error");
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    getStats();
+  }, [getStats]);
+
   return (
     <div className="w-full px-4 sm:px-6 lg:px-12 py-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white p-6 rounded-xl border border-gray-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-sm font-medium text-gray-500">Total URL</p>
-            <h3 className="text-3xl font-bold text-gray-900 mt-1">{totalUrls}</h3>
+            <h3 className="text-3xl font-bold text-gray-900 mt-1">{stats?.TotalShortUrls ?? 0}</h3>
           </div>
           <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
             <Link2 size={24} />
@@ -120,9 +83,9 @@ export default function DashboardPage() {
 
         <div className="bg-white p-6 rounded-xl border border-gray-200 flex items-center justify-between shadow-sm">
           <div>
-            <p className="text-sm font-medium text-gray-500">Total Klik</p>
+            <p className="text-sm font-medium text-gray-500">Total Click</p>
             <h3 className="text-3xl font-bold text-gray-900 mt-1">
-              {totalClicks.toLocaleString("id-ID")}
+              {stats?.TotalClicks ?? 0}
             </h3>
           </div>
           <div className="p-3 bg-green-50 text-green-600 rounded-lg">
@@ -132,9 +95,9 @@ export default function DashboardPage() {
 
         <div className="bg-white p-6 rounded-xl border border-gray-200 flex items-center justify-between shadow-sm">
           <div>
-            <p className="text-sm font-medium text-gray-500">Link Aktif</p>
+            <p className="text-sm font-medium text-gray-500">Link Active</p>
             <h3 className="text-3xl font-bold text-gray-900 mt-1">
-              {activeUrls} <span className="text-sm font-normal text-gray-400">/ {totalUrls}</span>
+              1<span className="text-sm font-normal text-gray-400">/ {stats?.TotalShortUrls ?? 0}</span>
             </h3>
           </div>
           <div className="p-3 bg-amber-50 text-amber-600 rounded-lg">
@@ -150,7 +113,7 @@ export default function DashboardPage() {
             type="url"
             value={originalUrl}
             onChange={(e) => setOriginalUrl(e.target.value)}
-            placeholder="Tempel tautan panjang di sini (cth: https://tokoku.com/promo-akhir-tahun)..."
+            placeholder="Tempel tautan di sini (cth: https://tokoku.com/promo-akhir-tahun)..."
             required
             disabled={isSubmitting}
             className="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50/50 disabled:opacity-50"
@@ -185,25 +148,26 @@ export default function DashboardPage() {
               <tr className="border-b border-gray-200 bg-gray-50/70 text-left text-gray-500">
                 <th className="px-6 py-3.5 font-medium">Short Code</th>
                 <th className="px-6 py-3.5 font-medium">Original URL</th>
-                <th className="px-6 py-3.5 font-medium text-right">Klik</th>
-                <th className="px-6 py-3.5 font-medium">Status</th>
-                <th className="px-6 py-3.5 font-medium">Dibuat</th>
-                <th className="px-6 py-3.5 font-medium text-right">Aksi</th>
+                <th className="px-6 py-3.5 font-medium text-right">Click</th>
+                {/* <th className="px-6 py-3.5 font-medium">Status</th> */}
+                <th className="px-6 py-3.5 font-medium">Created</th>
+                <th className="px-6 py-3.5 font-medium">Expired</th>
+                <th className="px-6 py-3.5 font-medium text-right">Action</th>
               </tr>
             </thead>
             <tbody>
-              {topUrls.map((url) => (
+              {stats?.TopShortUrls?.map((url) => (
                 <tr
-                  key={url.id}
+                  key={url.Id}
                   className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50"
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono font-semibold text-blue-600 bg-blue-50/50 px-2 py-1 rounded">
-                        /{url.shortCode}
+                        /{url.ShortCode}
                       </span>
                       <button
-                        onClick={() => handleCopy(url.shortCode)}
+                        onClick={() => handleCopy(url.ShortCode)}
                         aria-label="Copy short code"
                         className="text-gray-400 hover:text-blue-600 transition p-1 rounded hover:bg-gray-100"
                       >
@@ -213,20 +177,20 @@ export default function DashboardPage() {
                   </td>
                   <td className="px-6 py-4 max-w-md">
                     <a
-                      href={url.originalUrl}
+                      href={url.OriginalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={url.originalUrl}
+                      title={url.OriginalUrl}
                       className="flex items-center gap-1 text-gray-600 hover:text-blue-600 truncate"
                     >
-                      <span className="truncate">{url.originalUrl}</span>
+                      <span className="truncate">{url.OriginalUrl}</span>
                       <ExternalLink size={12} className="shrink-0 opacity-60" />
                     </a>
                   </td>
                   <td className="px-6 py-4 text-right font-semibold text-gray-800">
-                    {url.clicks.toLocaleString("id-ID")}
+                    {url.ClickCount}
                   </td>
-                  <td className="px-6 py-4">
+                  {/* <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium border ${
                         url.isActive
@@ -237,22 +201,22 @@ export default function DashboardPage() {
                       <span className={`w-1.5 h-1.5 rounded-full ${url.isActive ? "bg-green-500" : "bg-gray-400"}`}></span>
                       {url.isActive ? "Aktif" : "Nonaktif"}
                     </span>
+                  </td> */}
+                  <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
+                    {formatDate(url.CreatedAt)}
                   </td>
                   <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
-                    {formatDate(url.createdAt)}
+                    {formatDate(url.ExpiredAt)}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button
-                      onClick={() => handleViewDetail(url.id)}
-                      className="text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap font-semibold"
-                    >
+                    <button onClick={() => handleViewDetail(url.Id)} className="text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap font-semibold">
                       Lihat Detail
                     </button>
                   </td>
                 </tr>
               ))}
 
-              {topUrls.length === 0 && (
+              {(!stats?.TopShortUrls || stats.TopShortUrls.length === 0) && (
                 <tr>
                   <td colSpan={6} className="px-6 py-16 text-center text-gray-400">
                     <p className="text-base font-medium">Belum ada short URL.</p>

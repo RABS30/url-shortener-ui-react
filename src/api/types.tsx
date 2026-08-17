@@ -31,3 +31,20 @@ export interface CreateShortUrl {
     original_url : string
     custom_short_code : string
 }
+
+export interface TopShortUrl {
+    Id: number;
+    ShortCode: string;
+    OriginalUrl: string;
+    ExpiredAt: string;
+    CreatedAt: string;
+    ClickCount: number;
+}
+
+
+export interface Stats {
+    TopShortUrls : TopShortUrl[],
+    TotalClicks : number,
+    TotalShortUrls : number
+}
+
