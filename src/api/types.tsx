@@ -49,3 +49,35 @@ export interface Stats {
     TotalActiveUrls : number
 }
 
+export interface ClickEvent {
+  Id: string;
+  IpAddress: string;
+  UserAgent: string;
+  Referer: string | null;
+  ClickedAt: string;
+}
+
+export interface ClicksPerDay {
+  Date: string;
+  Count: number;
+}
+
+export interface StatItem {
+  Source?: string;
+  Browser?: string;
+  Count: number;
+}
+
+export interface AnalyticsData {
+  ShortCode: string;
+  OriginalUrl: string;
+  CreatedAt: string;
+  ExpiredAt: string | null;
+  TotalClicks: number;
+  UniqueVisitors: number;
+  LastClick: string | null;
+  ClicksPerDay: ClicksPerDay[];
+  TrafficSourceStats: StatItem[];
+  BrowserStats: StatItem[];
+  RecentClicks: ClickEvent[];
+}

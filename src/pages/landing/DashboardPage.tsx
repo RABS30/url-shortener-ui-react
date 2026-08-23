@@ -6,14 +6,17 @@ import useToast from "../../hooks/useToast";
 import { getErrorMessage } from "../../api/helpers";
 import { delay } from "../../components/utils/Delay";
 import type { Stats } from "../../api/types";
+import { useNavigate } from "react-router-dom";
 
 
 export default function DashboardPage() {
   const { showToast } = useToast();
   const [stats, setStats] = useState<Stats | null>(null);
-  
+
+  const navigate = useNavigate();
+
   const handleViewDetail = (shortUrlId : number) => {
-    console.log("Lihat detail:", shortUrlId);
+    navigate(`/${shortUrlId}/detail`)
   };
   const handleCopy = async (shortCode: string) => {
     const fullUrl = `http://localhost:8080/r/${shortCode}`;

@@ -1,6 +1,6 @@
 import type { AxiosResponse } from "axios";
 import api from "../config/api";
-import type { ApiResponse, CreateShortUrl, Stats } from "./types";
+import type { AnalyticsData, ApiResponse, CreateShortUrl, Stats } from "./types";
 
 export const CreateShortUrlAPI = async (dataRequest: CreateShortUrl) : Promise<AxiosResponse<ApiResponse>> => {
     const response = await api.post("/api/urls", dataRequest)
@@ -12,3 +12,8 @@ export const DashboardStatsAPI = async () : Promise<AxiosResponse<ApiResponse<St
     const response = await api.get("/dashboard/stats")
     return response 
 } 
+
+export const ShortUrlAnalyticsAPI = async (shortCode: string): Promise<AxiosResponse<ApiResponse<AnalyticsData>>> => {
+  const response = await api.get(`/api/urls/${shortCode}/detail`);
+  return response;
+};

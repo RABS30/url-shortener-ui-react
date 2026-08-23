@@ -16,6 +16,7 @@ import ProfilePage from './pages/auth/ProfilePage'
 import ChangePasswordPage from './pages/auth/ChangePasswordPage'
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
 import ForgetPasswordPage from './components/auth/ForgetPasswordPage';
+import DetailShortUrlPage from './pages/DetailShortUrlPage';
 
 
 
@@ -32,6 +33,8 @@ export default function App() {
                 <Route path="/create-short-url" element={<CreateShortUrl />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/profile/change-password" element={<ChangePasswordPage />} />  
+                <Route path="/:shortCode/detail" element={<DetailShortUrlPage />} />  
+                <Route path="/detail" element={<DetailShortUrlPage />} />  
               </Route>
             </Route>
 
