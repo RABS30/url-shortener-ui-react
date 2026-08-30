@@ -1,17 +1,20 @@
-import { Plus, Copy, ExternalLink, Link2, MousePointerClick, CheckCircle, BarChart3 } from "lucide-react";
+import { Plus, Copy, ExternalLink, Link2, MousePointerClick, CheckCircle, BarChart3, Eye, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import formatDate from "../../components/utils/FormatDate";
-import { CreateShortUrlAPI, DashboardStatsAPI } from "../../api/shortUrl";
+import { CreateShortUrlAPI, DashboardStatsAPI, DeleteShortUrlAPI } from "../../api/shortUrl";
 import useToast from "../../hooks/useToast";
 import { getErrorMessage } from "../../api/helpers";
 import { delay } from "../../components/utils/Delay";
 import type { Stats } from "../../api/types";
 import { useNavigate } from "react-router-dom";
+import ConfirmDialog from "../../components/utils/ConfirmDialog";
 
 
 export default function DashboardPage() {
   const { showToast } = useToast();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; shortCode: string } | null>(null);
 
   const navigate = useNavigate();
 
@@ -62,6 +65,18 @@ export default function DashboardPage() {
     }
   };
 
+  const handleDelete = async (shortUrlId: number) => {
+    try {
+      const response = await DeleteShortUrlAPI(shortUrlId);
+      showToast(response.data.message, "success");
+      setShowConfirm(false);
+      await getStats(); 
+    } catch (error) {
+      const errMessage = getErrorMessage(error);
+      showToast(errMessage, "error");
+      setShowConfirm(false);
+    }
+  };
   
   const getStats = useCallback(async () => {
     try {
@@ -166,11 +181,10 @@ export default function DashboardPage() {
             </thead>
             <tbody>
               {stats?.TopShortUrls?.map((url) => (
-                <tr
-                  key={url.Id}
-                  className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50"
-                >
+                <tr key={url.Id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50">                  
                   <td className="px-6 py-4">
+                    <ConfirmDialog isOpen={showConfirm} title="Keluar dari akun?" message="Kamu perlu login kembali untuk mengakses dashboard." confirmText="Ya, Logout" cancelText="Batal" variant="danger" onConfirmHandle={()=> {handleDelete(url.Id)}} onCancelHandle={() => setShowConfirm(false)}/>
+
                     <div className="flex items-center gap-1.5">
                       <a href={`http://localhost:8080/r/${url.ShortCode}`} target="_blank" rel="noopener noreferrer">
                         <span className="font-mono font-semibold text-blue-600 bg-blue-50/50 px-2 py-1 rounded">
@@ -217,10 +231,15 @@ export default function DashboardPage() {
                       {formatDate(url.ExpiredAt)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
-                    <button onClick={() => handleViewDetail(url.Id)} className="text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap font-semibold">
-                      Lihat Detail
-                    </button>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center justify-end gap-1">
+                      <button onClick={() => handleViewDetail(url.Id)} aria-label="Lihat detail" title="Lihat detail" className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition">
+                        <Eye size={16} />
+                      </button>
+                      <button onClick={() => {setDeleteTarget({ id: url.Id, shortCode: url.ShortCode }); setShowConfirm(true);}} aria-label="Hapus" title="Hapus" className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -235,18 +254,17 @@ export default function DashboardPage() {
               )}
             </tbody>
           </table>
+          <ConfirmDialog isOpen={showConfirm} title="Hapus short URL?" message={`Short URL "/${deleteTarget?.shortCode}" akan dihapus permanen dan tidak bisa dikembalikan.`} confirmText="Ya, Hapus" cancelText="Batal" variant="danger" onConfirmHandle={() => {   if (deleteTarget) handleDelete(deleteTarget.id);   setShowConfirm(false); }} onCancelHandle={() => setShowConfirm(false)}/>
         </div>
       </div>
 
-      <button
-        type="submit"
-        form="create-url-form"
-        disabled={isSubmitting}
-        className="sm:hidden mt-6 w-full flex items-center justify-center gap-1.5 bg-blue-600 text-white text-sm font-semibold px-4 py-3 rounded-lg hover:bg-blue-700 shadow-md disabled:bg-blue-400"
-      >
-        <Plus size={18} />
+      <button type="submit" form="create-url-form" disabled={isSubmitting} className="sm:hidden mt-6 w-full flex items-center justify-center gap-1.5 bg-blue-600 text-white text-sm font-semibold px-4 py-3 rounded-lg hover:bg-blue-700 shadow-md disabled:bg-blue-400"> <Plus size={18} />
         {isSubmitting ? "Memproses..." : "Buat URL Baru"}
       </button>
+
+    
     </div>
-  );
+
+
+);
 }

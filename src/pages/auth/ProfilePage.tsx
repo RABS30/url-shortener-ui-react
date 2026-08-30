@@ -106,10 +106,7 @@ export default function ProfilePage() {
           <ChevronRight size={18} className="text-gray-300" />
         </button>
 
-        <button
-          onClick={handleGoToChangePassword}
-          className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition"
-        >
+        <button onClick={handleGoToChangePassword} className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition">
           <div className="flex items-center gap-3">
             <KeyRound size={18} className="text-gray-400" />
             <div>
@@ -129,12 +126,8 @@ export default function ProfilePage() {
             Kamu akan diarahkan kembali ke halaman login.
           </p>
         </div>
-        <button
-          onClick={() => setShowLogoutConfirm(true)}
-          className="flex items-center gap-1.5 border border-red-300 text-red-600 text-sm font-medium px-3 py-2 rounded-md hover:bg-red-50 transition"
-        >
-          <LogOut size={16} />
-          Logout
+        <button onClick={() => setShowLogoutConfirm(true)} className="flex items-center gap-1.5 border border-red-300 text-red-600 text-sm font-medium px-3 py-2 rounded-md hover:bg-red-50 transition"> 
+          <LogOut size={16} /> Logout
         </button>
       </div>
 

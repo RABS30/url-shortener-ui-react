@@ -17,3 +17,8 @@ export const ShortUrlAnalyticsAPI = async (shortCode: string): Promise<AxiosResp
   const response = await api.get(`/api/urls/${shortCode}/detail`);
   return response;
 };
+
+export const DeleteShortUrlAPI = async (shortCodeId: number): Promise<AxiosResponse<ApiResponse>> => {
+  const response = await api.delete(`/api/urls/${shortCodeId}`);
+  return response;
+};
